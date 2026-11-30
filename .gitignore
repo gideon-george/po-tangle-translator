@@ -1,0 +1,10 @@
+node_modules/
+.pnpm-store/
+dist/
+.vercel/
+.env*
+__pycache__/
+*.pyc
+feedback-exports/
+*.safetensors
+*.bin
