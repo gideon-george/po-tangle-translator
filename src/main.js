@@ -1,8 +1,8 @@
-import {Client} from '@gradio/client';
+import {translateRemote} from './transport.js';
 const $=id=>document.getElementById(id);
 const SPACE='gideongeorge/po-tangle-translator';
 const errors=['Meaning changed','Missing words','Added text','Spelling or diacritics','Unintended Hausa','Hard to understand','Other'];
-let clientPromise=null,current=null,busy=false,conversation=false,turns=[],job=null;
+let current=null,busy=false,conversation=false,turns=[];
 const source=$('source'),direction=$('direction');
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,3500);}
 function status(text,error=false){$('translation-status').textContent=text;$('translation-status').hidden=!text;$('translation-status').classList.toggle('error',error);}
@@ -39,17 +39,7 @@ async function translate(){
  $('service-status').querySelector('span').textContent='Connecting to model';
  const started=performance.now();
  try{
-  if(!clientPromise)clientPromise=Client.connect(SPACE,{events:['data','status'],status_callback:state=>{if(state.status!=='running')status('The model service is starting. Please keep this tab open.');}}).catch(error=>{clientPromise=null;throw error;});
-  const client=await clientPromise;
-  job=client.submit('/translate',{text:source.value.trim(),direction:direction.value});
-  let received=null;
-  for await(const event of job){
-   if(event.type==='status'){
-    if(event.stage==='error')throw Error(event.message||'Model service error');
-    if(event.stage==='pending')status('Your message is in the free model queue. Please keep this tab open.');
-    if(event.stage==='generating')status('Translating your message…');
-   }else if(event.type==='data')received=event.data?.[0];
-  }
+  const received=await translateRemote(source.value.trim(),direction.value,text=>status(text));
   if(!received?.result?.translation||!received?.receipt)throw Error('Incomplete translation');
   current=received;
   $('output').textContent=current.result.translation;
@@ -57,8 +47,8 @@ async function translate(){
   if(conversation){turns.push(current.result);turns=turns.slice(-20);renderHistory();}
   status('Research preview: check the meaning with a fluent speaker, especially for important messages.');
   $('service-status').className='service-status active';$('service-status').querySelector('span').textContent='Translation complete';
- }catch(error){status(niceError(error),true);$('service-status').className='service-status';$('service-status').querySelector('span').textContent='Service unavailable';clientPromise=null;}
- finally{busy=false;job=null;$('translate').textContent='Translate message →';update();}
+ }catch(error){status(niceError(error),true);$('service-status').className='service-status';$('service-status').querySelector('span').textContent='Service unavailable';}
+ finally{busy=false;$('translate').textContent='Translate message →';update();}
 }
 $('translate').onclick=translate;source.onkeydown=event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();translate();}};
 for(const dialog of document.querySelectorAll('dialog')){for(const close of dialog.querySelectorAll('.close'))close.onclick=()=>dialog.close();dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}});}
