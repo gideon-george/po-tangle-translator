@@ -1,8 +1,7 @@
 import {translateRemote} from './transport.js';
 const $=id=>document.getElementById(id);
-const SPACE='gideongeorge/po-tangle-translator';
 const errors=['Meaning changed','Missing words','Added text','Spelling or diacritics','Unintended Hausa','Hard to understand','Other'];
-let current=null,busy=false,conversation=false,turns=[];
+let current=null,busy=false;
 const source=$('source'),direction=$('direction');
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,3500);}
 function status(text,error=false){$('translation-status').textContent=text;$('translation-status').hidden=!text;$('translation-status').classList.toggle('error',error);}
@@ -14,21 +13,11 @@ function update(){
  $('translate').disabled=busy||!source.value.trim();$('clear').disabled=busy||!source.value;
  source.disabled=busy;direction.disabled=busy;$('swap').disabled=busy;
  $('copy').disabled=!current||busy;$('result-actions').hidden=!current||busy;
- $('reply').hidden=!conversation;$('translate-tab').disabled=busy;$('conversation-tab').disabled=busy;
 }
 function invalidate(){current=null;$('output').replaceChildren();const span=document.createElement('span');span.className='output-placeholder';span.textContent=`Your words, in ${direction.value==='eng2tan'?'Po Tangle':'English'}.`;$('output').append(span);$('result-meta').textContent='Made possible by community research';status('');update();}
 source.addEventListener('input',invalidate);direction.addEventListener('change',invalidate);
 $('clear').onclick=()=>{source.value='';invalidate();source.focus();};
 $('swap').onclick=()=>{const translated=current?.result.translation;direction.value=direction.value==='eng2tan'?'tan2eng':'eng2tan';source.value=translated||'';invalidate();source.focus();};
-function mode(value){conversation=value;$('translate-tab').setAttribute('aria-selected',String(!value));$('conversation-tab').setAttribute('aria-selected',String(value));$('editor').setAttribute('aria-labelledby',value?'conversation-tab':'translate-tab');$('conversation-hint').hidden=!value;$('history').hidden=!value||!turns.length;$('history-actions').hidden=!value||!turns.length;update();}
-$('translate-tab').onclick=()=>mode(false);$('conversation-tab').onclick=()=>mode(true);
-for(const id of ['translate-tab','conversation-tab'])$(id).onkeydown=event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();mode(!conversation);$(conversation?'conversation-tab':'translate-tab').focus();}};
-function renderHistory(){
- $('history').replaceChildren();for(const turn of turns){const article=document.createElement('article');article.className='turn';for(const [name,text] of [[turn.direction==='eng2tan'?'English':'Po Tangle',turn.source_text],[turn.direction==='eng2tan'?'Po Tangle':'English',turn.translation]]){const div=document.createElement('div'),label=document.createElement('span'),p=document.createElement('p');label.textContent=name;p.textContent=text;div.append(label,p);article.append(div);}$('history').append(article);}
- mode(conversation);$('history').scrollTop=$('history').scrollHeight;
-}
-$('clear-history').onclick=()=>{turns=[];renderHistory();toast('Conversation cleared from this tab.');};
-$('reply').onclick=()=>{direction.value=direction.value==='eng2tan'?'tan2eng':'eng2tan';source.value='';invalidate();source.focus();};
 async function copy(value){try{await navigator.clipboard.writeText(value);toast('Copied to clipboard.');}catch{toast('Copy is unavailable. Select the text and copy it.');}}
 $('copy').onclick=()=>current&&copy(current.result.translation);$('copy-receipt').onclick=()=>copy($('receipt').value);
 function niceError(error){const text=typeof error==='string'?error:(error?.message||'');if(/quota|exceeded.*GPU|GPU.*exceeded/i.test(text))return 'The free model service has reached its usage allowance. Please try later, or open the model service and sign in to your Hugging Face account for your own allowance.';if(/128|shorter|token|Enter a short|Choose a translation/.test(text))return text;if(/queue.*full/i.test(text))return 'The model queue is full. Please try again shortly.';return 'The model service could not finish this translation. It may be waking up or busy. Please try again shortly, or check “Open model service” below.';}
@@ -44,7 +33,6 @@ async function translate(){
   current=received;
   $('output').textContent=current.result.translation;
   $('result-meta').textContent=`${current.result.input_tokens} input tokens · ${((performance.now()-started)/1000).toFixed(1)}s including queue`;
-  if(conversation){turns.push(current.result);turns=turns.slice(-20);renderHistory();}
   status('Research preview: check the meaning with a fluent speaker, especially for important messages.');
   $('service-status').className='service-status active';$('service-status').querySelector('span').textContent='Translation complete';
  }catch(error){status(niceError(error),true);$('service-status').className='service-status';$('service-status').querySelector('span').textContent='Service unavailable';}

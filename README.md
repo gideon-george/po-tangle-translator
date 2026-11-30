@@ -6,7 +6,7 @@ English ↔ Po Tangle(Tangale Language), specifically Tangale West. A community-
 
 - Vite web interface hosted on Vercel.
 - Public Hugging Face Gradio ZeroGPU Space runs the two released models, pinned to immutable revisions.
-- Translation requests travel directly from the visitor to Hugging Face. Conversation history stays in the tab, up to 20 turns.
+- Translation requests travel directly from the visitor to Hugging Face.
 - Optional adult, consented research reviews are verified using signed translation receipts and stored in **private** Vercel Blob storage.
 - Withdrawal receipts allow a review to be marked for exclusion from future analysis and training. Audit copies may remain.
 
@@ -25,7 +25,7 @@ Models:
 | English → Po Tangle | gideongeorge/english-to-tangale-translations | e8f25f76058dbd11cf236f512312584f684a5dfd |
 | Po Tangle → English | gideongeorge/tangale-to-english-translations | cecaa5aa45bc553696d5f1d1e7c9c2d0bcd85660 |
 
-The `hau_Latn` tag is a technical proxy, not a claim that Po Tangle is Hausa. Generation uses four beams, no sampling, 128 input tokens maximum, and up to 128 generated tokens. Conversation turns are translated independently.
+The `hau_Latn` tag is a technical proxy, not a claim that Po Tangle is Hausa. Generation uses four beams, no sampling, 128 input tokens maximum, and up to 128 generated tokens.
 
 ## Vercel
 
@@ -40,3 +40,9 @@ This is a research preview. Models may change meaning, omit words or produce uni
 Feedback is not automatically added to benchmark data. Future training permission is separate, optional and unchecked. Exclude all records with `is_test: true` and all records with matching `withdrawals/<review-id>.json` markers when analysing or preparing training material. Messages beginning `[DEPLOYMENT TEST]` identify synthetic deployment checks, not participant observations. The planned retention review is 31 December 2027, subject to institutional requirements.
 
 Do not commit raw corpora, held-out examples, feedback exports or model weights. Model and base-model licences apply, including CC BY-NC 4.0 non-commercial restrictions. This repository does not grant additional rights to model weights or source texts.
+
+## Private researcher workspace
+
+Open `/research` to read full reviews. Set the server-only `RESEARCHER_KEY_HASH` environment variable to the SHA-256 hex digest of a cryptographically random researcher key of at least 32 characters. Keep the key private; it is not committed or stored by the browser. Without configuration, the API denies access. The API verifies every request before reading storage.
+
+Load the full collection before exporting. Paper CSV and summary exports exclude tests, withdrawals and missing consent. A separate CSV includes only records with explicit future-training consent. Full audit JSON retains exclusion labels and must not be used directly as a paper or training dataset. Credential hashes are never returned. Refresh before exporting to check for new withdrawals. Check and anonymise all quoted examples; review observations are not verified unique participants.
