@@ -1,6 +1,6 @@
 # Po Tangle Translator
 
-English ↔ Po Tangle(Tangale Language), specifically Tangale West. A community-facing research translator by Gideon George, MSc researcher at ACETEL, National Open University of Nigeria.
+English ↔ Po Tangle(Tangale Language), specifically Tangale West. A community-facing research translator by Gideon George, MSc researcher at the Africa Center of Excellence on Technology enhanced learning (ACETEL).
 
 ## Architecture
 
