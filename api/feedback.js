@@ -11,6 +11,8 @@ export default async function handler(req,res){
   let key=await publicKey();
   try{result=verifyReceipt(form.receipt,key);}catch{key=await publicKey(true);result=verifyReceipt(form.receipt,key);}
   const record=validateFeedback(form,result);
+  // Synthetic deployment checks are never human-participant observations.
+  record.is_test=result.source_text.startsWith('[DEPLOYMENT TEST]');
   const id=createHash('sha256').update(result.translation_id).digest('hex');
   const token=randomBytes(32).toString('hex');
   await put(`reviews/${id}.json`,JSON.stringify({...record,submitted_at:new Date().toISOString(),withdrawal_hash:withdrawalHash(token)}),{access:'private',addRandomSuffix:false,allowOverwrite:false,contentType:'application/json'});

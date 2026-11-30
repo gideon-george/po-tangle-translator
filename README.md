@@ -37,6 +37,6 @@ Without private storage, feedback returns a clear unavailable response; translat
 
 This is a research preview. Models may change meaning, omit words or produce unintended Hausa. Religious material dominates the training corpus. Important translations require a fluent speaker's review. This interface does not establish translation accuracy, user satisfaction, or human evaluation results by itself.
 
-Feedback is not automatically added to benchmark data. Future training permission is separate, optional and unchecked. Exclude all records with matching `withdrawals/<review-id>.json` markers when analysing or preparing training material. The planned retention review is 31 December 2027, subject to institutional requirements.
+Feedback is not automatically added to benchmark data. Future training permission is separate, optional and unchecked. Exclude all records with `is_test: true` and all records with matching `withdrawals/<review-id>.json` markers when analysing or preparing training material. Messages beginning `[DEPLOYMENT TEST]` identify synthetic deployment checks, not participant observations. The planned retention review is 31 December 2027, subject to institutional requirements.
 
 Do not commit raw corpora, held-out examples, feedback exports or model weights. Model and base-model licences apply, including CC BY-NC 4.0 non-commercial restrictions. This repository does not grant additional rights to model weights or source texts.
