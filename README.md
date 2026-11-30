@@ -16,7 +16,7 @@ Use Node 22 or later. Install dependencies with `pnpm install` or `npm install`,
 
 ## Model service
 
-Upload the files inside `space/` to the root of `gideongeorge/po-tangle-translator` on Hugging Face. Select free ZeroGPU hardware. The Space loads full float32 models at startup; GPU allocation is requested per translation. Free queue and daily quota limits apply. No paid hosting is configured by this code.
+Upload the files inside `space/` to the root of `gideongeorge/po-tangle-translator` on Hugging Face. Select free ZeroGPU hardware. The default web endpoint runs the full float32 models on the Space's CPU, so it does not request GPU time. An optional GPU endpoint in the Space has daily quotas. All requests can queue, and the host can sleep. No paid hosting is configured by this code. Signed results record `serving_device` for research provenance.
 
 Models:
 
